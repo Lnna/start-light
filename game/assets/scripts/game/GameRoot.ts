@@ -1,10 +1,12 @@
-import { _decorator, Component, Node, UITransform, Graphics, Color, Size } from 'cc';
+import { _decorator, Component, Node, UITransform, Graphics, Color, Size, Vec3 } from 'cc';
 import { RoundSession } from '../core/RoundSession';
 import { ContourCatalog } from '../content/ContourCatalog';
 import { Platform } from '../platform/Platform';
 import { InputStroke } from './InputStroke';
 import { StardustField } from './StardustField';
 import { TrailRenderer } from './TrailRenderer';
+import { BottleUI } from './BottleUI';
+import { BreathOverlay } from './BreathOverlay';
 
 /** 归一化坐标吸附半径（Q-002 占位） */
 export const ADSORB_RADIUS = 0.035;
@@ -34,9 +36,16 @@ export class GameRoot extends Component {
   @property(TrailRenderer)
   trailRenderer: TrailRenderer | null = null;
 
+  @property(BottleUI)
+  bottleUI: BottleUI | null = null;
+
+  @property(BreathOverlay)
+  breathOverlay: BreathOverlay | null = null;
+
   readonly session = new RoundSession();
 
   private lastContourId: string | undefined;
+  private breathStarted = false;
 
   onLoad(): void {
     this.ensureHierarchy();
@@ -48,13 +57,31 @@ export class GameRoot extends Component {
     this.startRound();
   }
 
+  update(_dt: number): void {
+    this.bottleUI?.setProgress(this.session.progress);
+
+    if (this.session.sm.phase === 'overflow' && !this.breathStarted) {
+      this.breathStarted = true;
+      console.log('[GameRoot] overflow → BreathOverlay ×3');
+      this.breathOverlay?.play(() => {
+        this.session.sm.notifyBreathDone();
+        this.bottleUI?.setVisible(false);
+        console.log('[GameRoot] phase →', this.session.sm.phase);
+      });
+    }
+  }
+
   /** 随机轮廓开局并刷新星尘场 */
   startRound(): void {
     const def = ContourCatalog.pickRandom(this.lastContourId);
     this.lastContourId = def.id;
     this.session.start(def);
+    this.breathStarted = false;
+    this.breathOverlay?.reset();
     this.trailRenderer?.clear();
     this.stardustField?.syncFrom(this.session);
+    this.bottleUI?.setVisible(true);
+    this.bottleUI?.setProgress(0);
   }
 
   private ensureHierarchy(): void {
@@ -75,6 +102,25 @@ export class GameRoot extends Component {
     }
 
     this.paintDeepSpace();
+    this.ensureBottleAndBreath(size);
+  }
+
+  private ensureBottleAndBreath(size: Size): void {
+    if (!this.uiRoot) return;
+
+    const bottleNode = this.getOrCreateChild(this.uiRoot, 'Bottle');
+    bottleNode.setPosition(new Vec3(0, -size.height * 0.5 + 28, 0));
+    this.bottleUI =
+      this.bottleUI ??
+      bottleNode.getComponent(BottleUI) ??
+      bottleNode.addComponent(BottleUI);
+
+    const breathNode = this.getOrCreateChild(this.uiRoot, 'BreathOverlay');
+    breathNode.setPosition(Vec3.ZERO);
+    this.breathOverlay =
+      this.breathOverlay ??
+      breathNode.getComponent(BreathOverlay) ??
+      breathNode.addComponent(BreathOverlay);
   }
 
   private wireModules(): void {
