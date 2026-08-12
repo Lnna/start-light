@@ -1,0 +1,17 @@
+{
+  "name": "xinghe-shibei",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "vitest": "^2.1.0"
+  },
+  "creator": {
+    "version": "3.8.8"
+  },
+  "uuid": "adae3f88-6728-44ae-80d0-15b9ffbe5614"
+}
