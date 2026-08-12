@@ -1,0 +1,11 @@
+﻿# Cocos / Node
+library/
+temp/
+local/
+build/
+native/
+settings/
+*.log
+node_modules/
+.DS_Store
+.superpowers/sdd/
