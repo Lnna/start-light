@@ -1,6 +1,6 @@
-/** 单位：世界单位 / 秒；试玩可调（PRD Q-001） */
-export const SPEED_WARM_MAX = 80;
-export const SPEED_COLD_MIN = 420;
+/** 单位：归一化坐标距离 / 秒（与 StrokeRecorder 一致）；试玩可调（PRD Q-001） */
+export const SPEED_WARM_MAX = 0.35;
+export const SPEED_COLD_MIN = 1.8;
 
 export function speedToHueT(speed: number): number {
   if (speed <= SPEED_WARM_MAX) return 0;

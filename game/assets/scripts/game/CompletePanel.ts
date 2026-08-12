@@ -35,6 +35,7 @@ export function formatPieceTitle(n: number, date = new Date()): string {
 
 /**
  * 完成态叠层：标题 + 弱对比「保存」「再来一幅」+ 非模态短提示。
+ * 标题 N = 本地「完成幅数」（进入 complete / 展示本面板时已由 GameRoot 计入，与是否保存成功无关）。
  */
 @ccclass('CompletePanel')
 export class CompletePanel extends Component {
@@ -52,7 +53,7 @@ export class CompletePanel extends Component {
   }
 
   /**
-   * 展示完成态。N 为本幅序号；按钮回调由 GameRoot 注入。
+   * 展示完成态。pieceIndex 为本局已计入的完成幅数序号；保存按钮不负责再 +1。
    */
   show(pieceIndex: number, onSave: () => void, onReplay: () => void): void {
     this.ensureUi();

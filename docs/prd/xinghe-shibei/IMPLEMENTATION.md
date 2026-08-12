@@ -10,8 +10,8 @@
 | 参数 | 值 | 源码 |
 |------|-----|------|
 | `ADSORB_RADIUS` | `0.035` | `game/assets/scripts/game/GameRoot.ts` |
-| `SPEED_WARM_MAX` | `80` px/s（暖色端） | `game/assets/scripts/core/SpeedColor.ts` |
-| `SPEED_COLD_MIN` | `420` px/s（冷色端） | `game/assets/scripts/core/SpeedColor.ts` |
+| `SPEED_WARM_MAX` | `0.35` 归一化单位/s（暖色端） | `game/assets/scripts/core/SpeedColor.ts` |
+| `SPEED_COLD_MIN` | `1.8` 归一化单位/s（冷色端） | `game/assets/scripts/core/SpeedColor.ts` |
 | 显影总时长上限 | `DEVELOP_MAX_SEC = 10` s（按笔画数均分，实测总时长 ≤10s） | `game/assets/scripts/game/DevelopPlayer.ts` |
 | 满溢呼吸 | `BREATH_COUNT = 3`，周期 `BREATH_PERIOD_SEC = 1.2` s → **约 3.6 s** | `game/assets/scripts/game/BreathOverlay.ts` |
 
@@ -36,7 +36,7 @@
 
 ## 已知差距 / 风险
 
-1. **启动场景**：需在 Creator **项目设置**中将启动场景设为 `assets/scene/main.scene`（仓库内已存在该场景，是否已设为 launch 未在 CI 中校验）。
+1. **启动场景**：`game/settings/v2/packages/scene.json` 的 `current-scene` 已指向 `assets/scene/main`；仓库已跟踪 `game/settings/`（勿再 ignore）。
 2. **H5 目视验收**：未在本环境跑 Creator H5 预览；AC 表中除 AC-008 外均为「代码就绪」，**视觉/音频/手感未确认**。
 3. **内容量**：`ContourCatalog` 当前仅 **1 条**轮廓（`feather.json`）；随机换关 AC-010 在单轮廓下无法充分验证（本竖切范围外可后续补内容）。
 

@@ -64,7 +64,8 @@ export class GameRoot extends Component {
   private breathStarted = false;
   private developStarted = false;
   private completeShown = false;
-  private savedThisRound = false;
+  /** 本局是否已计入「完成幅数」（进入 complete 时 +1；保存不再重复 +1） */
+  private countedThisRound = false;
 
   onLoad(): void {
     this.ensureHierarchy();
@@ -118,7 +119,7 @@ export class GameRoot extends Component {
     this.breathStarted = false;
     this.developStarted = false;
     this.completeShown = false;
-    this.savedThisRound = false;
+    this.countedThisRound = false;
     this.completePanel?.hide();
     this.breathOverlay?.reset();
     this.developPlayer?.reset();
@@ -128,8 +129,17 @@ export class GameRoot extends Component {
     this.bottleUI?.setProgress(0);
   }
 
+  /**
+   * 进入完成态：本地完成幅数 +1（每局一次），标题用本幅序号。
+   * 保存成功/失败都不再改动幅数（AC-011「完成幅数」）。
+   */
   private showComplete(): void {
-    const n = Platform.storage.getCompletedCount() + 1;
+    if (!this.countedThisRound) {
+      const next = Platform.storage.getCompletedCount() + 1;
+      Platform.storage.setCompletedCount(next);
+      this.countedThisRound = true;
+    }
+    const n = Platform.storage.getCompletedCount();
     console.log('[GameRoot] complete → CompletePanel', n);
     if (!this.completePanel) {
       console.warn('[GameRoot] completePanel missing');
@@ -150,11 +160,6 @@ export class GameRoot extends Component {
       console.warn('[GameRoot] save failed:', result.reason);
       this.completePanel?.showTip('未能保存', true);
       return;
-    }
-    if (!this.savedThisRound) {
-      const next = Platform.storage.getCompletedCount() + 1;
-      Platform.storage.setCompletedCount(next);
-      this.savedThisRound = true;
     }
     this.completePanel?.showTip('已保存', false);
     console.log('[GameRoot] save ok; completedCount=', Platform.storage.getCompletedCount());
