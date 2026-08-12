@@ -4,6 +4,7 @@ import { ContourCatalog } from '../content/ContourCatalog';
 import { Platform } from '../platform/Platform';
 import { InputStroke } from './InputStroke';
 import { StardustField } from './StardustField';
+import { TrailRenderer } from './TrailRenderer';
 
 /** 归一化坐标吸附半径（Q-002 占位） */
 export const ADSORB_RADIUS = 0.035;
@@ -30,6 +31,9 @@ export class GameRoot extends Component {
   @property(InputStroke)
   inputStroke: InputStroke | null = null;
 
+  @property(TrailRenderer)
+  trailRenderer: TrailRenderer | null = null;
+
   readonly session = new RoundSession();
 
   private lastContourId: string | undefined;
@@ -49,6 +53,7 @@ export class GameRoot extends Component {
     const def = ContourCatalog.pickRandom(this.lastContourId);
     this.lastContourId = def.id;
     this.session.start(def);
+    this.trailRenderer?.clear();
     this.stardustField?.syncFrom(this.session);
   }
 
@@ -81,16 +86,29 @@ export class GameRoot extends Component {
       this.inputStroke =
         this.node.getComponent(InputStroke) ?? this.node.addComponent(InputStroke);
     }
+    if (!this.trailRenderer && this.trailRoot) {
+      this.trailRenderer =
+        this.trailRoot.getComponent(TrailRenderer) ??
+        this.trailRoot.addComponent(TrailRenderer);
+    }
 
     const canvasUt = this.node.getComponent(UITransform);
     if (canvasUt && this.stardustField) {
       this.stardustField.bindSpace(canvasUt);
     }
+    if (canvasUt && this.trailRenderer) {
+      this.trailRenderer.bindSpace(canvasUt);
+    }
 
     if (this.inputStroke) {
-      this.inputStroke.bind(this.session, ADSORB_RADIUS, () => {
-        this.stardustField?.syncFrom(this.session);
-      });
+      this.inputStroke.bind(
+        this.session,
+        ADSORB_RADIUS,
+        () => {
+          this.stardustField?.syncFrom(this.session);
+        },
+        this.trailRenderer,
+      );
     }
   }
 

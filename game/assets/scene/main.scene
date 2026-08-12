@@ -242,6 +242,9 @@
     "_components": [
       {
         "__id__": 17
+      },
+      {
+        "__id__": 26
       }
     ],
     "_prefab": null,
@@ -448,6 +451,9 @@
     },
     "inputStroke": {
       "__id__": 13
+    },
+    "trailRenderer": {
+      "__id__": 26
     },
     "_id": "c7mainGameRoot0000000b"
   },
@@ -702,5 +708,16 @@
     "__type__": "cc.SkinInfo",
     "_enabled": false,
     "_scale": 5
+  },
+  {
+    "__type__": "b8e41c2a-7d93-4f1e-9c55-6a0d4e8f2b17",
+    "_name": "",
+    "_objFlags": 0,
+    "node": {
+      "__id__": 6
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "_id": "c8mainTrailRenderer0001a"
   }
 ]
