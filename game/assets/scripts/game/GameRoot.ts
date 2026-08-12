@@ -9,6 +9,8 @@ import { BottleUI } from './BottleUI';
 import { BreathOverlay } from './BreathOverlay';
 import { DevelopPlayer } from './DevelopPlayer';
 import { CompletePanel } from './CompletePanel';
+import { AudioDirector } from './AudioDirector';
+import { SettingsPanel } from './SettingsPanel';
 
 /** 归一化坐标吸附半径（Q-002 占位） */
 export const ADSORB_RADIUS = 0.035;
@@ -50,6 +52,12 @@ export class GameRoot extends Component {
   @property(CompletePanel)
   completePanel: CompletePanel | null = null;
 
+  @property(AudioDirector)
+  audioDirector: AudioDirector | null = null;
+
+  @property(SettingsPanel)
+  settingsPanel: SettingsPanel | null = null;
+
   readonly session = new RoundSession();
 
   private lastContourId: string | undefined;
@@ -65,6 +73,8 @@ export class GameRoot extends Component {
 
   start(): void {
     Platform.initH5();
+    this.audioDirector?.bootstrap();
+    this.settingsPanel?.bind(this.audioDirector);
     this.startRound();
   }
 
@@ -189,6 +199,7 @@ export class GameRoot extends Component {
 
     this.paintDeepSpace();
     this.ensureBottleAndBreath(size);
+    this.ensureAudioAndSettings();
   }
 
   private ensureBottleAndBreath(size: Size): void {
@@ -214,6 +225,23 @@ export class GameRoot extends Component {
       this.completePanel ??
       completeNode.getComponent(CompletePanel) ??
       completeNode.addComponent(CompletePanel);
+  }
+
+  private ensureAudioAndSettings(): void {
+    if (!this.uiRoot) return;
+
+    const audioNode = this.getOrCreateChild(this.uiRoot, 'AudioDirector');
+    this.audioDirector =
+      this.audioDirector ??
+      audioNode.getComponent(AudioDirector) ??
+      audioNode.addComponent(AudioDirector);
+
+    const settingsNode = this.getOrCreateChild(this.uiRoot, 'SettingsPanel');
+    settingsNode.setPosition(Vec3.ZERO);
+    this.settingsPanel =
+      this.settingsPanel ??
+      settingsNode.getComponent(SettingsPanel) ??
+      settingsNode.addComponent(SettingsPanel);
   }
 
   private wireModules(): void {
@@ -250,6 +278,7 @@ export class GameRoot extends Component {
         ADSORB_RADIUS,
         () => {
           this.stardustField?.syncFrom(this.session);
+          this.audioDirector?.onAdsorbHit();
         },
         this.trailRenderer,
       );
