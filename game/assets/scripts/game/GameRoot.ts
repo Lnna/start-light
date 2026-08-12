@@ -8,6 +8,7 @@ import { TrailRenderer } from './TrailRenderer';
 import { BottleUI } from './BottleUI';
 import { BreathOverlay } from './BreathOverlay';
 import { DevelopPlayer } from './DevelopPlayer';
+import { CompletePanel } from './CompletePanel';
 
 /** 归一化坐标吸附半径（Q-002 占位） */
 export const ADSORB_RADIUS = 0.035;
@@ -46,11 +47,16 @@ export class GameRoot extends Component {
   @property(DevelopPlayer)
   developPlayer: DevelopPlayer | null = null;
 
+  @property(CompletePanel)
+  completePanel: CompletePanel | null = null;
+
   readonly session = new RoundSession();
 
   private lastContourId: string | undefined;
   private breathStarted = false;
   private developStarted = false;
+  private completeShown = false;
+  private savedThisRound = false;
 
   onLoad(): void {
     this.ensureHierarchy();
@@ -86,21 +92,67 @@ export class GameRoot extends Component {
       this.developStarted = true;
       this.startDevelop();
     }
+
+    if (this.session.sm.phase === 'complete' && !this.completeShown) {
+      this.completeShown = true;
+      this.showComplete();
+    }
   }
 
   /** 随机轮廓开局并刷新星尘场 */
   startRound(): void {
     const def = ContourCatalog.pickRandom(this.lastContourId);
     this.lastContourId = def.id;
+    this.session.sm.restart();
     this.session.start(def);
     this.breathStarted = false;
     this.developStarted = false;
+    this.completeShown = false;
+    this.savedThisRound = false;
+    this.completePanel?.hide();
     this.breathOverlay?.reset();
     this.developPlayer?.reset();
     this.trailRenderer?.clear();
     this.stardustField?.syncFrom(this.session);
     this.bottleUI?.setVisible(true);
     this.bottleUI?.setProgress(0);
+  }
+
+  private showComplete(): void {
+    const n = Platform.storage.getCompletedCount() + 1;
+    console.log('[GameRoot] complete → CompletePanel', n);
+    if (!this.completePanel) {
+      console.warn('[GameRoot] completePanel missing');
+      return;
+    }
+    this.completePanel.show(
+      n,
+      () => {
+        void this.onSave();
+      },
+      () => this.onReplay(),
+    );
+  }
+
+  private async onSave(): Promise<void> {
+    const result = await Platform.capture.saveScreenshot();
+    if (!result.ok) {
+      console.warn('[GameRoot] save failed:', result.reason);
+      this.completePanel?.showTip('未能保存', true);
+      return;
+    }
+    if (!this.savedThisRound) {
+      const next = Platform.storage.getCompletedCount() + 1;
+      Platform.storage.setCompletedCount(next);
+      this.savedThisRound = true;
+    }
+    this.completePanel?.showTip('已保存', false);
+    console.log('[GameRoot] save ok; completedCount=', Platform.storage.getCompletedCount());
+  }
+
+  private onReplay(): void {
+    console.log('[GameRoot] replay → startRound');
+    this.startRound();
   }
 
   private startDevelop(): void {
@@ -155,6 +207,13 @@ export class GameRoot extends Component {
       this.breathOverlay ??
       breathNode.getComponent(BreathOverlay) ??
       breathNode.addComponent(BreathOverlay);
+
+    const completeNode = this.getOrCreateChild(this.uiRoot, 'CompletePanel');
+    completeNode.setPosition(Vec3.ZERO);
+    this.completePanel =
+      this.completePanel ??
+      completeNode.getComponent(CompletePanel) ??
+      completeNode.addComponent(CompletePanel);
   }
 
   private wireModules(): void {
