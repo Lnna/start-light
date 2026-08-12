@@ -7,6 +7,7 @@ import { StardustField } from './StardustField';
 import { TrailRenderer } from './TrailRenderer';
 import { BottleUI } from './BottleUI';
 import { BreathOverlay } from './BreathOverlay';
+import { DevelopPlayer } from './DevelopPlayer';
 
 /** 归一化坐标吸附半径（Q-002 占位） */
 export const ADSORB_RADIUS = 0.035;
@@ -42,10 +43,14 @@ export class GameRoot extends Component {
   @property(BreathOverlay)
   breathOverlay: BreathOverlay | null = null;
 
+  @property(DevelopPlayer)
+  developPlayer: DevelopPlayer | null = null;
+
   readonly session = new RoundSession();
 
   private lastContourId: string | undefined;
   private breathStarted = false;
+  private developStarted = false;
 
   onLoad(): void {
     this.ensureHierarchy();
@@ -76,6 +81,11 @@ export class GameRoot extends Component {
         console.log('[GameRoot] phase →', this.session.sm.phase);
       }
     }
+
+    if (this.session.sm.phase === 'developing' && !this.developStarted) {
+      this.developStarted = true;
+      this.startDevelop();
+    }
   }
 
   /** 随机轮廓开局并刷新星尘场 */
@@ -84,11 +94,28 @@ export class GameRoot extends Component {
     this.lastContourId = def.id;
     this.session.start(def);
     this.breathStarted = false;
+    this.developStarted = false;
     this.breathOverlay?.reset();
+    this.developPlayer?.reset();
     this.trailRenderer?.clear();
     this.stardustField?.syncFrom(this.session);
     this.bottleUI?.setVisible(true);
     this.bottleUI?.setProgress(0);
+  }
+
+  private startDevelop(): void {
+    const strokes = this.session.recorder.strokes;
+    if (this.developPlayer) {
+      console.log('[GameRoot] developing → DevelopPlayer');
+      this.developPlayer.play(strokes, () => {
+        this.session.sm.notifyDevelopDone();
+        console.log('[GameRoot] phase →', this.session.sm.phase);
+      });
+    } else {
+      console.warn('[GameRoot] developPlayer missing; notifyDevelopDone immediately');
+      this.session.sm.notifyDevelopDone();
+      console.log('[GameRoot] phase →', this.session.sm.phase);
+    }
   }
 
   private ensureHierarchy(): void {
@@ -144,6 +171,10 @@ export class GameRoot extends Component {
         this.trailRoot.getComponent(TrailRenderer) ??
         this.trailRoot.addComponent(TrailRenderer);
     }
+    if (!this.developPlayer) {
+      this.developPlayer =
+        this.node.getComponent(DevelopPlayer) ?? this.node.addComponent(DevelopPlayer);
+    }
 
     const canvasUt = this.node.getComponent(UITransform);
     if (canvasUt && this.stardustField) {
@@ -152,6 +183,7 @@ export class GameRoot extends Component {
     if (canvasUt && this.trailRenderer) {
       this.trailRenderer.bindSpace(canvasUt);
     }
+    this.developPlayer?.bind(this.trailRenderer);
 
     if (this.inputStroke) {
       this.inputStroke.bind(

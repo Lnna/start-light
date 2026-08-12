@@ -20,7 +20,7 @@ const LINE_GLOW_PX = 14;
 
 /**
  * 亮带渲染：当前笔画跟手高亮；抬手 bake 到 Accum（~30% 透明度）。
- * `setDevelopProgress` 为 Task 10 钩子（本任务空实现）。
+ * `setDevelopProgress` 将历史笔从残留亮度插值到全亮。
  */
 @ccclass('TrailRenderer')
 export class TrailRenderer extends Component {
@@ -83,11 +83,16 @@ export class TrailRenderer extends Component {
   }
 
   /**
-   * Task 10：将第 strokeIndex 笔从残留亮度插值到全亮（t∈[0,1]）。
-   * 本任务仅占位，不做提亮。
+   * 将第 strokeIndex 笔从残留亮度（ACCUM_OPACITY）插值到全亮（t∈[0,1]）。
    */
-  setDevelopProgress(_strokeIndex: number, _t: number): void {
-    // stub for Task 10
+  setDevelopProgress(strokeIndex: number, t: number): void {
+    const node = this.baked[strokeIndex];
+    if (!node || !node.isValid) return;
+    const op = node.getComponent(UIOpacity);
+    if (!op) return;
+    const clamped = Math.min(1, Math.max(0, t));
+    const opacity = ACCUM_OPACITY + (1 - ACCUM_OPACITY) * clamped;
+    op.opacity = Math.round(255 * opacity);
   }
 
   private ensureLayers(): void {
