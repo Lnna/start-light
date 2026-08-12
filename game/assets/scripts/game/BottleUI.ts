@@ -1,4 +1,4 @@
-import { _decorator, Color, Component, Graphics, UIOpacity, UITransform } from 'cc';
+import { _decorator, Color, Component, Graphics, UITransform } from 'cc';
 
 const { ccclass } = _decorator;
 
@@ -16,7 +16,6 @@ const GLOW = new Color(200, 230, 255, 90);
 @ccclass('BottleUI')
 export class BottleUI extends Component {
   private g: Graphics | null = null;
-  private op: UIOpacity | null = null;
   private progress = 0;
   private overflowGlow = false;
 
@@ -43,9 +42,6 @@ export class BottleUI extends Component {
     if (!ut) ut = this.node.addComponent(UITransform);
     ut.setContentSize(BOTTLE_W + 24, BOTTLE_H + NECK_H + 24);
     ut.setAnchorPoint(0.5, 0);
-
-    this.op = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
-    this.op.opacity = 255;
 
     this.g = this.node.getComponent(Graphics) ?? this.node.addComponent(Graphics);
   }

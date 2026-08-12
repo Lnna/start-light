@@ -62,12 +62,19 @@ export class GameRoot extends Component {
 
     if (this.session.sm.phase === 'overflow' && !this.breathStarted) {
       this.breathStarted = true;
-      console.log('[GameRoot] overflow → BreathOverlay ×3');
-      this.breathOverlay?.play(() => {
+      if (this.breathOverlay) {
+        console.log('[GameRoot] overflow → BreathOverlay ×3');
+        this.breathOverlay.play(() => {
+          this.session.sm.notifyBreathDone();
+          this.bottleUI?.setVisible(false);
+          console.log('[GameRoot] phase →', this.session.sm.phase);
+        });
+      } else {
+        console.warn('[GameRoot] breathOverlay missing; notifyBreathDone immediately');
         this.session.sm.notifyBreathDone();
         this.bottleUI?.setVisible(false);
         console.log('[GameRoot] phase →', this.session.sm.phase);
-      });
+      }
     }
   }
 
