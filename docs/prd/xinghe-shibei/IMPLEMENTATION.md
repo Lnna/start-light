@@ -45,3 +45,17 @@
 Test Files  9 passed (9)
      Tests  24 passed (24)
 ```
+
+## 本 H5 计划范围外（后续另开计划）
+
+本实施计划 **不包含** 以下交付物；若需要出包或补全内容，请另开独立 Superpowers 计划文档：
+
+| 不在本计划内 | 说明 |
+|--------------|------|
+| 微信小游戏构建 | 微信小游戏平台打包、审核与发布流程 |
+| 抖音小游戏构建 | 抖音小游戏平台打包、审核与发布流程 |
+| 其余 5 套轮廓美术终稿 | 当前仅 1 套示例（eather.json）；完整 6 套轮廓终稿属后续内容工作 |
+| 星画廊 | 星画廊功能与相关 UI/资源 |
+
+**建议后续计划文件名：** docs/superpowers/plans/YYYY-MM-DD-xinghe-shibei-minigame-publish.md（将 YYYY-MM-DD 替换为开计划当日日期，例如 2026-08-12-xinghe-shibei-minigame-publish.md）。
+
